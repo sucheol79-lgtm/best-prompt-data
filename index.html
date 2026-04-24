@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDEN Prompt Library — 데이터 흐름 구성도</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --bg:#0A0A0F; --sf:#12121A; --s2:#1A1A26; --s3:#22222E;
+  --bd:#2A2A3A; --bd2:#3A3A50;
+  --mag:#C631C7; --mg2:#9B22A0;
+  --gld:#D4A017; --gld2:#F0C040;
+  --blu:#4A90D9; --grn:#2ECC8A;
+  --cyn:#4DD9AC; --red:#E07070;
+  --t1:#F0F0F2; --t2:#9898A8; --t3:#5A5A6A;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+img,svg{max-width:100%;display:block}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(198,49,199,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(198,49,199,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:52px 36px}
+
+/* ── HEADER ── */
+.hdr{text-align:center;margin-bottom:72px}
+.hdr-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.25);border-radius:99px;padding:6px 18px;font-size:11px;color:var(--gld);letter-spacing:.12em;font-family:'JetBrains Mono',monospace;margin-bottom:22px}
+.hdr-title{font-size:clamp(22px,3.5vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.hdr-title .g{background:linear-gradient(135deg,var(--gld),var(--gld2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{margin-top:10px;font-size:14px;color:var(--t2);font-weight:300}
+.hdr-line{width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--gld),transparent);margin:20px auto 0}
+
+/* ── CRUD 범례 ── */
+.crud-legend{display:flex;justify-content:center;gap:8px;margin-bottom:52px;flex-wrap:wrap}
+.cl-item{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 16px;font-size:12px}
+.cl-dot{width:28px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700}
+.c-c{background:rgba(46,204,138,.15);color:var(--grn)}
+.c-r{background:rgba(74,144,217,.15);color:var(--blu)}
+.c-u{background:rgba(212,160,23,.15);color:var(--gld)}
+.c-d{background:rgba(224,112,112,.15);color:var(--red)}
+
+/* ── MAIN FLOW ── */
+.flow-board{display:flex;flex-direction:column;gap:0}
+
+/* 레이어 행 */
+.layer-row{display:grid;grid-template-columns:140px 1fr;min-height:130px;position:relative}
+.layer-row:not(:last-child){border-bottom:1px solid var(--bd)}
+
+/* 레이어 라벨 */
+.layer-lbl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 12px;border-right:2px solid var(--bd);position:relative}
+.layer-lbl::after{content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--lc);box-shadow:0 0 10px var(--lc)}
+.l-ico{font-size:24px}
+.l-name{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lc);text-align:center;line-height:1.4}
+
+/* 레이어 콘텐츠 */
+.layer-body{padding:20px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* 노드 */
+.node{background:var(--sf);border:1.5px solid var(--bd);border-radius:12px;padding:14px 16px;min-width:150px;max-width:220px;transition:all .2s;cursor:default;position:relative}
+.node:hover{transform:translateY(-2px);border-color:var(--nc);box-shadow:0 6px 20px rgba(0,0,0,.3),0 0 0 1px var(--nc)}
+.n-ico{font-size:18px;margin-bottom:6px}
+.n-title{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:3px}
+.n-desc{font-size:10px;color:var(--t3);line-height:1.6}
+.n-fn{display:inline-flex;align-items:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--nc);margin-top:7px;opacity:.8}
+.crud-row{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}
+.cb{font-size:9px;font-family:'JetBrains Mono',monospace;padding:2px 6px;border-radius:4px;font-weight:700}
+.cb-c{background:rgba(46,204,138,.12);color:var(--grn)}
+.cb-r{background:rgba(74,144,217,.12);color:var(--blu)}
+.cb-u{background:rgba(212,160,23,.12);color:var(--gld)}
+.cb-d{background:rgba(224,112,112,.12);color:var(--red)}
+
+/* 화살표 */
+.arr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0;padding:0 4px}
+.arr-body{width:36px;height:2px;background:linear-gradient(90deg,var(--a1,var(--t3)),var(--a2,var(--t3)));position:relative}
+.arr-body::after{content:'▶';position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--a2,var(--t3))}
+.arr-lbl{font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+
+/* 가로 스크롤 힌트 그라디언트 (모바일) */
+.layer-body-wrap{position:relative;overflow:hidden}
+@media(max-width:768px){
+  .layer-body-wrap::after{
+    content:'';position:absolute;top:0;right:0;bottom:0;width:32px;
+    background:linear-gradient(90deg,transparent,rgba(10,10,15,.65));
+    pointer-events:none;
+  }
+}
+
+/* 수직 연결선 */
+.v-conn{display:flex;justify-content:flex-start;padding-left:140px;gap:60px;position:relative}
+.v-conn-inner{display:flex;gap:60px;padding:8px 24px;width:100%}
+.vc{display:flex;flex-direction:column;align-items:center;gap:0}
+.vc-line{width:2px;height:28px;background:linear-gradient(180deg,var(--c1,var(--t3)),var(--c2,var(--t3)))}
+.vc-arrow{font-size:9px;color:var(--c2,var(--t3));line-height:1}
+.vc-lbl{font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;white-space:nowrap}
+
+/* ── CRUD 상세 테이블 ── */
+.crud-section{margin-top:72px}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.sec-title::before{content:'';width:24px;height:2px;background:linear-gradient(90deg,var(--gld),var(--mag))}
+
+.crud-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--s2)}
+th{padding:12px 16px;text-align:left;font-weight:600;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);border-bottom:1px solid var(--bd)}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--sf)}
+td{padding:12px 16px;vertical-align:middle;color:var(--t2)}
+td:first-child{color:var(--t1);font-weight:600}
+.op-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;border:1px solid}
+.op-c{background:rgba(46,204,138,.1);color:var(--grn);border-color:rgba(46,204,138,.3)}
+.op-r{background:rgba(74,144,217,.1);color:var(--blu);border-color:rgba(74,144,217,.3)}
+.op-u{background:rgba(212,160,23,.1);color:var(--gld);border-color:rgba(212,160,23,.3)}
+.op-d{background:rgba(224,112,112,.1);color:var(--red);border-color:rgba(224,112,112,.3)}
+.db-chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--t3);background:var(--s2)}
+.trigger-code{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mag);background:rgba(198,49,199,.08);padding:2px 7px;border-radius:4px}
+
+/* ── 시나리오 ── */
+.scenario-section{margin-top:72px}
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.sc-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:22px;position:relative;overflow:hidden}
+.sc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sc1),var(--sc2))}
+.sc-num{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--t3);letter-spacing:.1em;margin-bottom:10px}
+.sc-title{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:14px}
+.sc-steps{display:flex;flex-direction:column;gap:8px}
+.sc-step{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--t2);line-height:1.5}
+.sc-sn{width:18px;height:18px;border-radius:50%;background:var(--s3);border:1px solid var(--bd2);font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;color:var(--t3);margin-top:1px}
+.sc-step .cb{align-self:center;flex-shrink:0}
+
+/* ── TECH ── */
+.tech-section{margin-top:72px}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tech-card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;display:flex;align-items:center;gap:14px;transition:border-color .15s}
+.tech-card:hover{border-color:var(--bd2)}
+.tech-ico{font-size:26px;flex-shrink:0}
+.tech-name{font-size:13px;font-weight:600;color:var(--t1)}
+.tech-role{font-size:11px;color:var(--t3);margin-top:2px;line-height:1.4}
+
+/* ── FOOTER ── */
+.footer{text-align:center;margin-top:56px;font-size:11px;color:var(--t3);font-family:'JetBrains Mono',monospace;letter-spacing:.08em}
+
+/* 애니메이션 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.layer-row,.sc-card,.tech-card{animation:fadeUp .45s ease both}
+.layer-row:nth-child(1){animation-delay:.05s}
+.layer-row:nth-child(2){animation-delay:.10s}
+.layer-row:nth-child(3){animation-delay:.15s}
+.layer-row:nth-child(4){animation-delay:.20s}
+.layer-row:nth-child(5){animation-delay:.25s}
+
+/* ══════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ① 1200px  넓은 데스크탑 → 기본 유지
+   ② 960px   일반 데스크탑 / 가로 태블릿
+   ③ 768px   세로 태블릿
+   ④ 600px   대형 모바일 / 소형 태블릿
+   ⑤ 480px   일반 모바일
+   ⑥ 360px   소형 모바일
+════════════════════════════════════════ */
+
+/* ② 960px — 일반 데스크탑 / 가로 태블릿 */
+@media(max-width:960px){
+  .wrap{padding:40px 24px}
+  .layer-row{grid-template-columns:110px 1fr}
+  .v-conn{padding-left:110px}
+  .node{min-width:130px;max-width:200px}
+  .tech-grid{grid-template-columns:repeat(3,1fr)}
+  .scenario-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ③ 768px — 세로 태블릿 */
+@media(max-width:768px){
+  .wrap{padding:32px 20px}
+  .hdr{margin-bottom:48px}
+  .hdr-title{font-size:clamp(18px,4vw,28px)}
+
+  /* 레이어: 라벨 위 / 콘텐츠 아래 2단 → 스택 */
+  .layer-row{
+    grid-template-columns:1fr;
+    min-height:auto;
+  }
+  .layer-lbl{
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:10px;
+    padding:12px 16px;
+    border-right:none;
+    border-bottom:1px solid var(--bd);
+  }
+  .layer-lbl::after{
+    right:auto;left:auto;
+    display:none;
+  }
+  .l-ico{font-size:18px}
+  .l-name{font-size:10px;text-align:left;line-height:1.2}
+
+  /* 콘텐츠 가로 스크롤로 노드 유지 */
+  .layer-body{
+    padding:14px 16px;
+    gap:10px;
+    overflow-x:auto;
+    flex-wrap:nowrap;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    scrollbar-color:var(--bd) transparent;
+  }
+  .layer-body::-webkit-scrollbar{height:4px}
+  .layer-body::-webkit-scrollbar-track{background:transparent}
+  .layer-body::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+  .node{min-width:140px;max-width:160px;flex-shrink:0;padding:12px 13px}
+  .n-title{font-size:11px}
+  .n-desc{font-size:9px}
+
+  /* 수직 연결선 */
+  .v-conn{padding-left:16px}
+  .v-conn-inner{padding:6px 16px;gap:40px !important}
+
+  /* 테이블: 불필요 컬럼 숨김 */
+  .crud-table-wrap{border-radius:10px}
+  table{font-size:11px}
+  th,td{padding:10px 12px}
+  th:nth-child(6),td:nth-child(6){display:none} /* GitHub 컬럼 숨김 */
+
+  .scenario-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .tech-grid{grid-template-columns:repeat(2,1fr)}
+
+  .crud-section,.scenario-section,.tech-section{margin-top:48px}
+}
+
+/* ④ 600px — 대형 모바일 */
+@media(max-width:600px){
+  .wrap{padding:24px 14px}
+  .hdr{margin-bottom:36px}
+  .hdr-chip{font-size:9px;padding:5px 13px}
+  .hdr-title{font-size:clamp(16px,5vw,24px)}
+  .hdr-sub{font-size:12px}
+
+  /* CRUD 범례: 2열 그리드 */
+  .crud-legend{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin-bottom:36px;
+  }
+  .cl-item{padding:7px 12px;font-size:11px}
+
+  /* 레이어 라벨 */
+  .layer-lbl{padding:10px 14px;gap:8px}
+  .l-ico{font-size:16px}
+  .l-name{font-size:9px}
+
+  .node{min-width:130px;max-width:150px;padding:10px 11px}
+  .n-ico{font-size:15px;margin-bottom:4px}
+  .n-title{font-size:10px}
+  .n-desc{font-size:9px;line-height:1.5}
+  .n-fn{font-size:9px}
+  .cb{font-size:8px;padding:2px 5px}
+
+  /* 수직 연결선 레이블 숨김 */
+  .vc-lbl{display:none}
+  .v-conn-inner{gap:28px !important}
+
+  /* 테이블: 480px 이상에서만 컬럼 숨김 적용 */
+  th:nth-child(5),td:nth-child(5){display:none} /* Supabase 숨김 */
+  th:nth-child(4),td:nth-child(4){display:none} /* localStorage 숨김 */
+  th,td{padding:9px 10px;font-size:10px}
+  .trigger-code{font-size:9px;padding:2px 5px}
+  .db-chip{font-size:9px;padding:2px 6px}
+  .op-badge{font-size:9px;padding:2px 7px}
+
+  /* 시나리오: 단일 열 */
+  .scenario-grid{grid-template-columns:1fr}
+  .sc-card{padding:16px}
+  .sc-title{font-size:13px}
+  .sc-step{font-size:11px}
+
+  /* 기술스택: 단일 열 */
+  .tech-grid{grid-template-columns:1fr}
+  .tech-card{padding:13px}
+  .tech-name{font-size:12px}
+  .tech-role{font-size:10px}
+
+  .crud-section,.scenario-section,.tech-section{margin-top:40px}
+  .footer{font-size:10px;margin-top:40px}
+}
+
+/* ⑤ 480px — 일반 모바일 */
+@media(max-width:480px){
+  .wrap{padding:20px 12px}
+  .hdr{margin-bottom:28px}
+  .hdr-title{font-size:clamp(15px,5.5vw,22px)}
+
+  /* CRUD 범례: 전체 너비 */
+  .crud-legend{grid-template-columns:1fr 1fr}
+  .cl-item{justify-content:center;font-size:10px;padding:6px 10px}
+
+  /* 레이어 라벨 더 컴팩트 */
+  .layer-lbl{padding:8px 12px}
+
+  /* 노드 스크롤 */
+  .node{min-width:120px;padding:9px 10px}
+
+  /* 화살표 */
+  .arr-body{width:24px}
+
+  /* 테이블 → 카드형 변환 */
+  .crud-table-wrap{border:none;background:transparent}
+  table,thead,tbody,th,td,tr{display:block}
+  thead{display:none} /* 헤더 숨김 */
+  tbody tr{
+    background:var(--sf);
+    border:1px solid var(--bd);
+    border-radius:10px;
+    margin-bottom:10px;
+    padding:12px 14px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-areas:
+      "action badge"
+      "trigger trigger"
+      "desc desc";
+    gap:4px 8px;
+  }
+  /* 액션명 */
+  tbody td:nth-child(1){
+    grid-area:action;
+    font-size:12px;font-weight:700;
+    color:var(--t1);padding:0;border:none;
+    align-self:center;
+  }
+  /* CRUD 뱃지 */
+  tbody td:nth-child(2){
+    grid-area:badge;padding:0;border:none;
+    align-self:center;text-align:right;
+  }
+  /* 트리거 */
+  tbody td:nth-child(3){
+    grid-area:trigger;padding:0;border:none;
+    font-size:10px;color:var(--t3);
+  }
+  /* localStorage, Supabase, GitHub — 숨김 */
+  tbody td:nth-child(4),
+  tbody td:nth-child(5),
+  tbody td:nth-child(6){display:none}
+  /* 설명 */
+  tbody td:nth-child(7){
+    grid-area:desc;padding:0;border:none;
+    font-size:10px;color:var(--t2);
+    white-space:normal;overflow:visible;
+    text-overflow:unset;max-width:none;
+  }
+  /* 카드형에서 hover 효과 */
+  tbody tr:hover{background:var(--s2)}
+
+  .sc-card{padding:14px}
+  .sc-title{font-size:12px;margin-bottom:10px}
+  .sc-step{font-size:10px;gap:6px}
+  .sc-sn{width:16px;height:16px;font-size:8px}
+
+  .sec-title{font-size:9px}
+  .crud-section,.scenario-section,.tech-section{margin-top:32px}
+}
+
+/* ⑥ 360px — 소형 모바일 */
+@media(max-width:360px){
+  .wrap{padding:16px 10px}
+  .hdr-chip{font-size:8px;letter-spacing:.06em}
+  .hdr-title{font-size:15px}
+  .hdr-sub{font-size:11px}
+
+  .crud-legend{grid-template-columns:1fr 1fr;gap:4px}
+  .cl-item{padding:5px 8px;font-size:9px}
+  .cl-dot{width:22px;height:16px;font-size:8px}
+
+  .l-name{font-size:8px}
+  .node{min-width:110px;padding:8px 9px}
+  .n-title{font-size:9px}
+  .n-desc{font-size:8px}
+
+  th,td{padding:7px 8px;font-size:9px}
+
+  .sc-title{font-size:11px}
+  .sc-step{font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-chip">⚡ DATA FLOW &amp; CRUD ARCHITECTURE</div>
+    <h1 class="hdr-title">VINYL C &nbsp;|&nbsp; <span class="g">GOLDEN</span> PROMPT LIBRARY</h1>
+    <p class="hdr-sub">베스트 프롬프트 저장 앱 — 데이터 흐름 및 CRUD 구성도</p>
+    <div class="hdr-line"></div>
+  </div>
+
+  <!-- CRUD 범례 -->
+  <div class="crud-legend">
+    <div class="cl-item"><div class="cl-dot c-c">C</div><span>CREATE — 새 데이터 생성</span></div>
+    <div class="cl-item"><div class="cl-dot c-r">R</div><span>READ — 데이터 조회</span></div>
+    <div class="cl-item"><div class="cl-dot c-u">U</div><span>UPDATE — 데이터 수정</span></div>
+    <div class="cl-item"><div class="cl-dot c-d">D</div><span>DELETE — 데이터 삭제</span></div>
+  </div>
+
+  <!-- ARCHITECTURE LAYERS -->
+  <div class="sec-title">ARCHITECTURE LAYERS</div>
+  <div class="flow-board">
+
+    <!-- L1: USER -->
+    <div class="layer-row" style="--lc:#74B9FF">
+      <div class="layer-lbl">
+        <div class="l-ico">👤</div>
+        <div class="l-name">USER<br>LAYER</div>
+      </div>
+      <div class="layer-body-wrap"><div class="layer-body">
+        <div class="node" style="--nc:#74B9FF">
+          <div class="n-ico">🖥️</div>
+          <div class="n-title">데스크탑 브라우저</div>
+          <div class="n-desc">Chrome · Safari · Edge<br>다중 컬럼 · 좌→우 정렬</div>
+        </div>
+        <div class="arr" style="--a1:#74B9FF;--a2:#74B9FF">
+          <div class="arr-body"></div>
+          <div class="arr-lbl">접속</div>
+        </div>
+        <div class="node" style="--nc:#74B9FF">
+          <div class="n-ico">📱</div>
+          <div class="n-title">모바일 브라우저</div>
+          <div class="n-desc">iOS · Android<br>단일 컬럼 · 상→하 정렬</div>
+        </div>
+        <div class="arr" style="--a1:#74B9FF;--a2:#74B9FF">
+          <div class="arr-body"></div>
+          <div class="arr-lbl">이벤트</div>
+        </div>
+        <div class="node" style="--nc:#74B9FF">
+          <div class="n-ico">🎯</div>
+          <div class="n-title">사용자 액션</div>
+          <div class="n-desc">등록·수정·삭제·검색<br>피드백·공유·필터</div>
+          <div class="crud-row">
+            <span class="cb cb-c">CREATE</span>
+            <span class="cb cb-r">READ</span>
+            <span class="cb cb-u">UPDATE</span>
+            <span class="cb cb-d">DELETE</span>
+          </div>
+        </div>
+      </div>
+    </div></div><!-- /layer-body-wrap -->
+
+    <!-- V-CONN 1 -->
+    <div class="v-conn">
+      <div class="v-conn-inner">
+        <div class="vc" style="--c1:#74B9FF;--c2:var(--mag)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">UI 이벤트</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- L2: UI -->
+    <div class="layer-row" style="--lc:var(--mag)">
+      <div class="layer-lbl">
+        <div class="l-ico">🎨</div>
+        <div class="l-name">UI<br>LAYER</div>
+      </div>
+      <div class="layer-body-wrap"><div class="layer-body">
+        <div class="node" style="--nc:var(--mag)">
+          <div class="n-ico">📋</div>
+          <div class="n-title">카드 목록</div>
+          <div class="n-desc">프롬프트 그리드<br>순위·GOLDEN 배지</div>
+          <div class="n-fn">render()</div>
+          <div class="crud-row"><span class="cb cb-r">READ</span></div>
+        </div>
+        <div class="arr" style="--a1:var(--mag);--a2:var(--mag)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--mag)">
+          <div class="n-ico">📝</div>
+          <div class="n-title">등록/수정 모달</div>
+          <div class="n-desc">유형·제목·내용<br>파일첨부·AI도구·팁</div>
+          <div class="n-fn">savePrompt()</div>
+          <div class="crud-row">
+            <span class="cb cb-c">CREATE</span>
+            <span class="cb cb-u">UPDATE</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--mag);--a2:var(--mag)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--mag)">
+          <div class="n-ico">🔍</div>
+          <div class="n-title">상세 보기 모달</div>
+          <div class="n-desc">전문 보기·복사<br>좋아요/나빠요</div>
+          <div class="n-fn">openView()</div>
+          <div class="crud-row">
+            <span class="cb cb-r">READ</span>
+            <span class="cb cb-u">UPDATE</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--mag);--a2:var(--mag)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--mag)">
+          <div class="n-ico">📁</div>
+          <div class="n-title">사이드바</div>
+          <div class="n-desc">카테고리 필터<br>커스텀 유형 추가/삭제</div>
+          <div class="n-fn">filterCat()</div>
+          <div class="crud-row">
+            <span class="cb cb-c">CREATE</span>
+            <span class="cb cb-r">READ</span>
+            <span class="cb cb-d">DELETE</span>
+          </div>
+        </div>
+      </div>
+    </div></div><!-- /layer-body-wrap -->
+
+    <!-- V-CONN 2 -->
+    <div class="v-conn">
+      <div class="v-conn-inner">
+        <div class="vc" style="--c1:var(--mag);--c2:var(--gld)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">함수 호출</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- L3: BUSINESS LOGIC -->
+    <div class="layer-row" style="--lc:var(--gld)">
+      <div class="layer-lbl">
+        <div class="l-ico">⚙️</div>
+        <div class="l-name">LOGIC<br>LAYER</div>
+      </div>
+      <div class="layer-body-wrap"><div class="layer-body">
+        <div class="node" style="--nc:var(--gld)">
+          <div class="n-ico">💾</div>
+          <div class="n-title">프롬프트 관리</div>
+          <div class="n-desc">prompts 배열 조작<br>컨펌 후 저장</div>
+          <div class="n-fn">savePrompt() · delPrompt()</div>
+          <div class="crud-row">
+            <span class="cb cb-c">CREATE</span>
+            <span class="cb cb-r">READ</span>
+            <span class="cb cb-u">UPDATE</span>
+            <span class="cb cb-d">DELETE</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--gld);--a2:var(--gld)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--gld)">
+          <div class="n-ico">🏆</div>
+          <div class="n-title">순위 계산</div>
+          <div class="n-desc">좋아요×2 - 나빠요<br>+ 복사×0.3 + 만족도×3</div>
+          <div class="n-fn">calcRanks()</div>
+          <div class="crud-row"><span class="cb cb-r">READ</span></div>
+        </div>
+        <div class="arr" style="--a1:var(--gld);--a2:var(--gld)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--gld)">
+          <div class="n-ico">👍</div>
+          <div class="n-title">피드백 처리</div>
+          <div class="n-desc">좋아요/나빠요 집계<br>만족도 게이지 계산</div>
+          <div class="n-fn">doFeedback()</div>
+          <div class="crud-row"><span class="cb cb-u">UPDATE</span></div>
+        </div>
+        <div class="arr" style="--a1:var(--gld);--a2:var(--gld)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--gld)">
+          <div class="n-ico">🔎</div>
+          <div class="n-title">검색 & 필터</div>
+          <div class="n-desc">제목·내용·팁 검색<br>카테고리·GOLDEN 필터</div>
+          <div class="n-fn">getList()</div>
+          <div class="crud-row"><span class="cb cb-r">READ</span></div>
+        </div>
+        <div class="arr" style="--a1:var(--gld);--a2:var(--gld)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--gld)">
+          <div class="n-ico">📤</div>
+          <div class="n-title">공유 & 내보내기</div>
+          <div class="n-desc">HTML 다운로드<br>JSON 내보내기/가져오기</div>
+          <div class="n-fn">doShareHtml() · doExportJson()</div>
+          <div class="crud-row">
+            <span class="cb cb-r">READ</span>
+            <span class="cb cb-c">CREATE</span>
+          </div>
+        </div>
+      </div>
+    </div></div><!-- /layer-body-wrap -->
+
+    <!-- V-CONN 3 -->
+    <div class="v-conn">
+      <div class="v-conn-inner" style="gap:80px">
+        <div class="vc" style="--c1:var(--gld);--c2:var(--grn)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">saveLocal()</div>
+        </div>
+        <div class="vc" style="--c1:var(--gld);--c2:var(--cyn)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">Supabase API</div>
+        </div>
+        <div class="vc" style="--c1:var(--gld);--c2:var(--blu)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">GitHub API</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- L4: LOCAL STORAGE -->
+    <div class="layer-row" style="--lc:var(--grn)">
+      <div class="layer-lbl">
+        <div class="l-ico">💽</div>
+        <div class="l-name">LOCAL<br>STORAGE</div>
+      </div>
+      <div class="layer-body-wrap"><div class="layer-body">
+        <div class="node" style="--nc:var(--grn)">
+          <div class="n-ico">📦</div>
+          <div class="n-title">vc-prompts</div>
+          <div class="n-desc">프롬프트 배열 전체<br>JSON 직렬화</div>
+          <div class="crud-row">
+            <span class="cb cb-c">SET</span>
+            <span class="cb cb-r">GET</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--grn);--a2:var(--grn)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--grn)">
+          <div class="n-ico">📂</div>
+          <div class="n-title">vc-cats</div>
+          <div class="n-desc">커스텀 카테고리<br>사이드바 동기화</div>
+          <div class="crud-row">
+            <span class="cb cb-c">SET</span>
+            <span class="cb cb-r">GET</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--grn);--a2:var(--grn)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--grn)">
+          <div class="n-ico">👍</div>
+          <div class="n-title">vc-fb</div>
+          <div class="n-desc">내 피드백 기록<br>새로고침 후에도 유지</div>
+          <div class="crud-row">
+            <span class="cb cb-c">SET</span>
+            <span class="cb cb-r">GET</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--grn);--a2:var(--grn)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--grn)">
+          <div class="n-ico">🔗</div>
+          <div class="n-title">vc-sb / vc-gh</div>
+          <div class="n-desc">DB 연결 설정<br>URL·Key·lastSync</div>
+          <div class="crud-row">
+            <span class="cb cb-c">SET</span>
+            <span class="cb cb-r">GET</span>
+          </div>
+        </div>
+      </div>
+    </div></div><!-- /layer-body-wrap -->
+
+    <!-- V-CONN 4 -->
+    <div class="v-conn">
+      <div class="v-conn-inner" style="gap:100px">
+        <div class="vc" style="--c1:var(--grn);--c2:var(--cyn)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">REST API ①우선</div>
+        </div>
+        <div class="vc" style="--c1:var(--grn);--c2:var(--blu)">
+          <div class="vc-line"></div>
+          <div class="vc-arrow">▼</div>
+          <div class="vc-lbl">Contents API ②</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- L5: REMOTE DB -->
+    <div class="layer-row" style="--lc:var(--cyn)">
+      <div class="layer-lbl">
+        <div class="l-ico">☁️</div>
+        <div class="l-name">REMOTE<br>DB</div>
+      </div>
+      <div class="layer-body-wrap"><div class="layer-body">
+        <!-- Supabase -->
+        <div class="node" style="--nc:var(--cyn)">
+          <div class="n-ico">🟢</div>
+          <div class="n-title">Supabase · prompts</div>
+          <div class="n-desc">PostgreSQL 실시간 DB<br>/rest/v1/prompts</div>
+          <div class="crud-row">
+            <span class="cb cb-c">INSERT</span>
+            <span class="cb cb-r">SELECT</span>
+            <span class="cb cb-u">PATCH</span>
+            <span class="cb cb-d">DELETE</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--cyn);--a2:var(--cyn)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--cyn)">
+          <div class="n-ico">📂</div>
+          <div class="n-title">Supabase · custom_cats</div>
+          <div class="n-desc">커스텀 카테고리 동기화<br>/rest/v1/custom_cats</div>
+          <div class="crud-row">
+            <span class="cb cb-c">INSERT</span>
+            <span class="cb cb-r">SELECT</span>
+            <span class="cb cb-d">DELETE</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--cyn);--a2:var(--blu)">
+          <div class="arr-body"></div>
+          <div class="arr-lbl">fallback</div>
+        </div>
+        <!-- GitHub -->
+        <div class="node" style="--nc:var(--blu)">
+          <div class="n-ico">🐙</div>
+          <div class="n-title">GitHub · prompts.json</div>
+          <div class="n-desc">data/prompts.json<br>파일 기반 DB · SHA 갱신</div>
+          <div class="crud-row">
+            <span class="cb cb-r">GET</span>
+            <span class="cb cb-u">PUT</span>
+          </div>
+        </div>
+        <div class="arr" style="--a1:var(--blu);--a2:var(--blu)">
+          <div class="arr-body"></div>
+        </div>
+        <div class="node" style="--nc:var(--blu)">
+          <div class="n-ico">🌐</div>
+          <div class="n-title">GitHub Pages</div>
+          <div class="n-desc">index.html 정적 서빙<br>무료 호스팅</div>
+          <div class="crud-row">
+            <span class="cb cb-r">GET</span>
+          </div>
+        </div>
+      </div>
+    </div></div><!-- /layer-body-wrap -->
+
+  </div><!-- /flow-board -->
+
+  <!-- CRUD 상세 테이블 -->
+  <div class="crud-section">
+    <div class="sec-title">CRUD OPERATION DETAILS</div>
+    <div class="crud-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>액션</th>
+            <th>CRUD</th>
+            <th>트리거 함수</th>
+            <th>localStorage</th>
+            <th>Supabase</th>
+            <th>GitHub</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>프롬프트 등록</td>
+            <td><span class="op-badge op-c">C</span></td>
+            <td><span class="trigger-code">savePrompt()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts INSERT</span></td>
+            <td><span class="db-chip">prompts.json PUT</span></td>
+            <td>컨펌 후 배열 unshift → 저장</td>
+          </tr>
+          <tr>
+            <td>프롬프트 조회</td>
+            <td><span class="op-badge op-r">R</span></td>
+            <td><span class="trigger-code">getList()</span></td>
+            <td><span class="db-chip">vc-prompts GET</span></td>
+            <td><span class="db-chip">prompts SELECT</span></td>
+            <td><span class="db-chip">prompts.json GET</span></td>
+            <td>필터·검색·순위 정렬 후 렌더링</td>
+          </tr>
+          <tr>
+            <td>프롬프트 수정</td>
+            <td><span class="op-badge op-u">U</span></td>
+            <td><span class="trigger-code">savePrompt()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts PATCH</span></td>
+            <td><span class="db-chip">prompts.json PUT</span></td>
+            <td>editId 기준 배열 인덱스 교체</td>
+          </tr>
+          <tr>
+            <td>프롬프트 삭제</td>
+            <td><span class="op-badge op-d">D</span></td>
+            <td><span class="trigger-code">delPrompt()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts DELETE</span></td>
+            <td><span class="db-chip">prompts.json PUT</span></td>
+            <td>컨펌 후 filter() → 저장</td>
+          </tr>
+          <tr>
+            <td>좋아요/나빠요</td>
+            <td><span class="op-badge op-u">U</span></td>
+            <td><span class="trigger-code">doFeedback()</span></td>
+            <td><span class="db-chip">vc-fb SET</span></td>
+            <td><span class="db-chip">prompts PATCH</span></td>
+            <td><span class="db-chip">prompts.json PUT</span></td>
+            <td>likes/dislikes 업데이트 → 순위 재계산</td>
+          </tr>
+          <tr>
+            <td>복사 횟수 증가</td>
+            <td><span class="op-badge op-u">U</span></td>
+            <td><span class="trigger-code">doCopy()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts PATCH</span></td>
+            <td><span class="db-chip">prompts.json PUT</span></td>
+            <td>copies +1 → 순위 점수 반영</td>
+          </tr>
+          <tr>
+            <td>카테고리 추가</td>
+            <td><span class="op-badge op-c">C</span></td>
+            <td><span class="trigger-code">addCat()</span></td>
+            <td><span class="db-chip">vc-cats SET</span></td>
+            <td><span class="db-chip">custom_cats INSERT</span></td>
+            <td>—</td>
+            <td>중복 방지 · 사이드바·셀렉트 동기화</td>
+          </tr>
+          <tr>
+            <td>카테고리 삭제</td>
+            <td><span class="op-badge op-d">D</span></td>
+            <td><span class="trigger-code">delCat()</span></td>
+            <td><span class="db-chip">vc-cats SET</span></td>
+            <td><span class="db-chip">custom_cats DELETE</span></td>
+            <td>—</td>
+            <td>프롬프트 유지·카테고리만 제거</td>
+          </tr>
+          <tr>
+            <td>앱 시작 동기화</td>
+            <td><span class="op-badge op-r">R</span></td>
+            <td><span class="trigger-code">sbSync() · ghSync()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts SELECT</span></td>
+            <td><span class="db-chip">prompts.json GET</span></td>
+            <td>원격 우선 병합 (SB → GH → Local)</td>
+          </tr>
+          <tr>
+            <td>JSON 내보내기</td>
+            <td><span class="op-badge op-r">R</span></td>
+            <td><span class="trigger-code">doExportJson()</span></td>
+            <td><span class="db-chip">vc-prompts GET</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>prompts + customCats → .json 다운로드</td>
+          </tr>
+          <tr>
+            <td>JSON 가져오기</td>
+            <td><span class="op-badge op-c">C</span></td>
+            <td><span class="trigger-code">onImport()</span></td>
+            <td><span class="db-chip">vc-prompts SET</span></td>
+            <td><span class="db-chip">prompts INSERT</span></td>
+            <td>—</td>
+            <td>중복 id 제거 후 병합 저장</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCENARIOS -->
+  <div class="scenario-section">
+    <div class="sec-title">MAIN DATA FLOW SCENARIOS</div>
+    <div class="scenario-grid">
+
+      <div class="sc-card" style="--sc1:var(--mag);--sc2:var(--gld)">
+        <div class="sc-num">SCENARIO 01</div>
+        <div class="sc-title">📝 프롬프트 등록 (CREATE)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>등록 버튼 → 폼 모달 오픈</div>
+          <div class="sc-step"><span class="sc-sn">2</span>산출물 유형·제목·내용 입력 (파일첨부 가능)</div>
+          <div class="sc-step"><span class="sc-sn">3</span>저장 클릭 → 컨펌 확인 다이얼로그</div>
+          <div class="sc-step"><span class="sc-sn">4</span><span class="cb cb-c">CREATE</span> prompts.unshift(data) → saveLocal()</div>
+          <div class="sc-step"><span class="sc-sn">5</span><span class="cb cb-c">INSERT</span> SB 연동 시 sbInsert() → Supabase</div>
+          <div class="sc-step"><span class="sc-sn">6</span>calcRanks() → render() → 카드 즉시 표시</div>
+        </div>
+      </div>
+
+      <div class="sc-card" style="--sc1:var(--grn);--sc2:var(--cyn)">
+        <div class="sc-num">SCENARIO 02</div>
+        <div class="sc-title">👍 피드백 → 순위 변동 (UPDATE)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>카드 / 상세보기에서 👍 또는 👎 클릭</div>
+          <div class="sc-step"><span class="sc-sn">2</span><span class="cb cb-u">UPDATE</span> likes/dislikes 증감 처리</div>
+          <div class="sc-step"><span class="sc-sn">3</span>setMyFb() → vc-fb localStorage 저장</div>
+          <div class="sc-step"><span class="sc-sn">4</span><span class="cb cb-u">PATCH</span> SB 연동 시 sbUpdate() → Supabase</div>
+          <div class="sc-step"><span class="sc-sn">5</span>calcRanks() → 점수 재계산 → 순위 변동</div>
+          <div class="sc-step"><span class="sc-sn">6</span>render() → 카드 순서 즉시 변경</div>
+        </div>
+      </div>
+
+      <div class="sc-card" style="--sc1:var(--cyn);--sc2:var(--blu)">
+        <div class="sc-num">SCENARIO 03</div>
+        <div class="sc-title">☁️ Supabase 연동 (READ + SYNC)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>앱 시작 → URL/Key ping 확인</div>
+          <div class="sc-step"><span class="sc-sn">2</span><span class="cb cb-r">SELECT</span> sbRead() → 원격 전체 로드</div>
+          <div class="sc-step"><span class="sc-sn">3</span>로컬 + 원격 id 기준 병합 (중복 제거)</div>
+          <div class="sc-step"><span class="sc-sn">4</span>이후 CRUD → 즉시 Supabase 반영</div>
+          <div class="sc-step"><span class="sc-sn">5</span>GitHub 연동 자동 비활성 (SB 우선)</div>
+        </div>
+      </div>
+
+      <div class="sc-card" style="--sc1:var(--blu);--sc2:#74B9FF">
+        <div class="sc-num">SCENARIO 04</div>
+        <div class="sc-title">🐙 GitHub 동기화 (READ + UPDATE)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>SB 미연동 시 GH fallback 활성화</div>
+          <div class="sc-step"><span class="sc-sn">2</span><span class="cb cb-r">GET</span> ghRead() → prompts.json + SHA</div>
+          <div class="sc-step"><span class="sc-sn">3</span>CRUD 발생 → 2초 debounce 타이머</div>
+          <div class="sc-step"><span class="sc-sn">4</span><span class="cb cb-u">PUT</span> ghWrite() → SHA 포함 업로드</div>
+          <div class="sc-step"><span class="sc-sn">5</span>GitHub Pages 자동 재배포</div>
+        </div>
+      </div>
+
+      <div class="sc-card" style="--sc1:var(--red);--sc2:var(--mag)">
+        <div class="sc-num">SCENARIO 05</div>
+        <div class="sc-title">🗑️ 프롬프트 삭제 (DELETE)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>카드 🗑️ 버튼 클릭</div>
+          <div class="sc-step"><span class="sc-sn">2</span>confirm() → 취소 가능</div>
+          <div class="sc-step"><span class="sc-sn">3</span><span class="cb cb-d">DELETE</span> filter() → 배열에서 제거</div>
+          <div class="sc-step"><span class="sc-sn">4</span>saveLocal() → localStorage 갱신</div>
+          <div class="sc-step"><span class="sc-sn">5</span><span class="cb cb-d">DELETE</span> SB: sbDelete(id) → Supabase</div>
+          <div class="sc-step"><span class="sc-sn">6</span>calcRanks() → render() → UI 갱신</div>
+        </div>
+      </div>
+
+      <div class="sc-card" style="--sc1:var(--gld);--sc2:var(--grn)">
+        <div class="sc-num">SCENARIO 06</div>
+        <div class="sc-title">📤 공유 & 내보내기 (READ + CREATE)</div>
+        <div class="sc-steps">
+          <div class="sc-step"><span class="sc-sn">1</span>공유 버튼 → 방법 선택 모달</div>
+          <div class="sc-step"><span class="sc-sn">2</span><span class="cb cb-r">READ</span> 현재 prompts 배열 참조</div>
+          <div class="sc-step"><span class="sc-sn">3</span>HTML: outerHTML → .html 다운로드</div>
+          <div class="sc-step"><span class="sc-sn">4</span>JSON 내보내기: prompts+cats → .json</div>
+          <div class="sc-step"><span class="sc-sn">5</span><span class="cb cb-c">CREATE</span> JSON 가져오기: 중복 제거 병합</div>
+          <div class="sc-step"><span class="sc-sn">6</span>saveLocal() → render() → UI 갱신</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <div class="tech-section">
+    <div class="sec-title">TECH STACK</div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-ico">📄</div>
+        <div><div class="tech-name">Vanilla HTML / CSS / JS</div><div class="tech-role">단일 파일 · 외부 의존성 없음</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-ico">🟢</div>
+        <div><div class="tech-name">Supabase</div><div class="tech-role">PostgreSQL · REST API · 실시간 DB</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-ico">🐙</div>
+        <div><div class="tech-name">GitHub Pages</div><div class="tech-role">무료 정적 호스팅 · Contents API</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-ico">💾</div>
+        <div><div class="tech-name">localStorage</div><div class="tech-role">오프라인 캐시 · 피드백 상태 영구 저장</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-ico">📱</div>
+        <div><div class="tech-name">반응형 CSS Grid</div><div class="tech-role">데스크탑 다중열 · 모바일 단일열</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-ico">🏆</div>
+        <div><div class="tech-name">순위 알고리즘</div><div class="tech-role">좋아요·복사·만족도 기반 TOP 10</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">VINYL C &nbsp;·&nbsp; UX디자인 2그룹 &nbsp;·&nbsp; 2026.04.24</div>
+
+</div>
+</body>
+</html>
